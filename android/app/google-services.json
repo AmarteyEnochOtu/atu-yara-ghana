@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "256991213729",
+    "project_id": "atu-farm-products-app-f9211",
+    "storage_bucket": "atu-farm-products-app-f9211.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:256991213729:android:14fa72093518c5b1edd8e0",
+        "android_client_info": {
+          "package_name": "com.example.atu_farm_products_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAsfLuOcMw8GF7DS32v1GmAbUL6g5mNK3U"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
