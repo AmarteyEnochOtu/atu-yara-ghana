@@ -89,6 +89,17 @@ class FirestoreService {
             snapshot.docs.map((doc) => CategoryModel.fromFirestore(doc)).toList());
   }
 
+  Future<List<CategoryModel>> getCategoriesList() async {
+    try {
+      QuerySnapshot snapshot = await _firestore.collection('categories').get();
+      return snapshot.docs
+          .map((doc) => CategoryModel.fromFirestore(doc))
+          .toList();
+    } catch (e) {
+      throw Exception('Failed to fetch categories: $e');
+    }
+  }
+
   Future<String> addCategory(CategoryModel category) async {
     try {
       DocumentReference docRef = await _firestore
@@ -97,6 +108,48 @@ class FirestoreService {
       return docRef.id;
     } catch (e) {
       throw Exception('Failed to add category: $e');
+    }
+  }
+
+  Future<void> updateCategory(CategoryModel category) async {
+    try {
+      await _firestore
+          .collection('categories')
+          .doc(category.id)
+          .update(category.toFirestore());
+    } catch (e) {
+      throw Exception('Failed to update category: $e');
+    }
+  }
+
+  Future<void> deleteCategory(String categoryId) async {
+    try {
+      // First get the category to know its name
+      DocumentSnapshot categoryDoc = await _firestore.collection('categories').doc(categoryId).get();
+      if (!categoryDoc.exists) {
+        throw Exception('Category not found');
+      }
+      
+      Map<String, dynamic>? categoryData = categoryDoc.data() as Map<String, dynamic>?;
+      String categoryName = categoryData != null ? categoryData['name'] ?? '' : '';
+      
+      // Delete all products in this category
+      if (categoryName.isNotEmpty) {
+        QuerySnapshot productsSnapshot = await _firestore
+            .collection('products')
+            .where('category', isEqualTo: categoryName)
+            .get();
+        
+        // Delete each product
+        for (QueryDocumentSnapshot productDoc in productsSnapshot.docs) {
+          await productDoc.reference.delete();
+        }
+      }
+      
+      // Finally delete the category
+      await _firestore.collection('categories').doc(categoryId).delete();
+    } catch (e) {
+      throw Exception('Failed to delete category: $e');
     }
   }
 

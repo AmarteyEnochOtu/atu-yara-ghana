@@ -26,13 +26,41 @@ class CartItemModel {
   }
 
   factory CartItemModel.fromFirestore(Map<String, dynamic> data) {
-    return CartItemModel(
-      productId: data['productId'] ?? '',
-      name: data['name'] ?? '',
-      price: (data['price'] ?? 0).toDouble(),
-      imageUrl: data['imageUrl'] ?? '',
-      quantity: data['quantity'] ?? 0,
-    );
+    try {
+      return CartItemModel(
+        productId: data['productId']?.toString() ?? '',
+        name: data['name']?.toString() ?? '',
+        price: _parseDouble(data['price']),
+        imageUrl: data['imageUrl']?.toString() ?? '',
+        quantity: _parseInt(data['quantity']),
+      );
+    } catch (e) {
+      print('Error parsing cart item: $e');
+      // Return a default cart item if parsing fails
+      return CartItemModel(
+        productId: '',
+        name: 'Unknown Product',
+        price: 0.0,
+        imageUrl: '',
+        quantity: 0,
+      );
+    }
+  }
+
+  static double _parseDouble(dynamic value) {
+    if (value == null) return 0.0;
+    if (value is double) return value;
+    if (value is int) return value.toDouble();
+    if (value is String) return double.tryParse(value) ?? 0.0;
+    return 0.0;
+  }
+
+  static int _parseInt(dynamic value) {
+    if (value == null) return 0;
+    if (value is int) return value;
+    if (value is double) return value.round();
+    if (value is String) return int.tryParse(value) ?? 0;
+    return 0;
   }
 
   Map<String, dynamic> toFirestore() {

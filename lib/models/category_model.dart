@@ -4,11 +4,13 @@ class CategoryModel {
   final String id;
   final String name;
   final String description;
+  final String imageUrl;
 
   CategoryModel({
     required this.id,
     required this.name,
     required this.description,
+    required this.imageUrl,
   });
 
   factory CategoryModel.fromFirestore(DocumentSnapshot doc) {
@@ -17,6 +19,7 @@ class CategoryModel {
       id: doc.id,
       name: data['name'] ?? '',
       description: data['description'] ?? '',
+      imageUrl: data['imageUrl'] ?? '',
     );
   }
 
@@ -24,6 +27,7 @@ class CategoryModel {
     return {
       'name': name,
       'description': description,
+      'imageUrl': imageUrl,
     };
   }
 
@@ -31,11 +35,13 @@ class CategoryModel {
     String? id,
     String? name,
     String? description,
+    String? imageUrl,
   }) {
     return CategoryModel(
       id: id ?? this.id,
       name: name ?? this.name,
       description: description ?? this.description,
+      imageUrl: imageUrl ?? this.imageUrl,
     );
   }
 }

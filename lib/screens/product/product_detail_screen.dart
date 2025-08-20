@@ -6,6 +6,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../models/product_model.dart';
 import '../../providers/cart_provider.dart';
+import '../cart/cart_screen.dart';
+import '../../utils/page_transitions.dart';
 
 class ProductDetailScreen extends StatefulWidget {
   final ProductModel product;
@@ -19,39 +21,132 @@ class ProductDetailScreen extends StatefulWidget {
   State<ProductDetailScreen> createState() => _ProductDetailScreenState();
 }
 
-class _ProductDetailScreenState extends State<ProductDetailScreen> {
+class _ProductDetailScreenState extends State<ProductDetailScreen>
+    with TickerProviderStateMixin {
   int _quantity = 1;
+  late AnimationController _animationController;
+  late Animation<double> _scaleAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _animationController = AnimationController(
+      duration: const Duration(milliseconds: 200),
+      vsync: this,
+    );
+    _scaleAnimation = Tween<double>(
+      begin: 1.0,
+      end: 1.2,
+    ).animate(CurvedAnimation(
+      parent: _animationController,
+      curve: Curves.elasticOut,
+    ));
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
+  }
+
+  void _animateCartIcon() {
+    _animationController.forward().then((_) {
+      _animationController.reverse();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFFFDFDFD),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF2E7D32),
-        elevation: 0,
+        toolbarHeight: 66.h,
         systemOverlayStyle: const SystemUiOverlayStyle(
-          statusBarColor: Color(0xFF2E7D32),
-          statusBarIconBrightness: Brightness.light,
-          statusBarBrightness: Brightness.dark,
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: Brightness.dark,
+          statusBarBrightness: Brightness.light,
         ),
-        flexibleSpace: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0xFF2E7D32), Color(0xFF388E3C), Color(0xFF4CAF50)],
-              stops: [0.0, 0.5, 1.0],
-            ),
+        leading: IconButton(
+          icon: Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: const Color(0xFF007E2F),
+            size: 20.w,
           ),
+          onPressed: () => Navigator.pop(context),
         ),
         title: Text(
           widget.product.name,
           style: GoogleFonts.poppins(
             fontSize: 18.sp,
             fontWeight: FontWeight.w600,
-            color: Colors.white,
+            color: const Color(0xFF007E2F),
           ),
         ),
-        iconTheme: const IconThemeData(color: Colors.white),
+        actions: [
+          Container(
+            margin: EdgeInsets.only(right: 16.w),
+            width: 42.w,
+            height: 42.w,
+            decoration: BoxDecoration(
+              color: const Color(0xFFDFF1E6),
+              shape: BoxShape.circle,
+            ),
+            child: Consumer<CartProvider>(
+              builder: (context, cartProvider, child) {
+                return AnimatedBuilder(
+                  animation: _scaleAnimation,
+                  builder: (context, child) {
+                    return Transform.scale(
+                      scale: _scaleAnimation.value,
+                      child: Stack(
+                        children: [
+                          IconButton(
+                            icon: Icon(
+                              Icons.shopping_cart_outlined,
+                              color: const Color(0xFF505050),
+                              size: 20.w,
+                            ),
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                SlidePageRoute(child: const CartScreen()),
+                              );
+                            },
+                          ),
+                          if (cartProvider.itemCount > 0)
+                            Positioned(
+                              right: 8.w,
+                              top: 8.h,
+                              child: Container(
+                                padding: EdgeInsets.all(2.w),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF007E2F),
+                                  borderRadius: BorderRadius.circular(10.r),
+                                ),
+                                constraints: BoxConstraints(
+                                  minWidth: 16.w,
+                                  minHeight: 16.h,
+                                ),
+                                child: Text(
+                                  '${cartProvider.itemCount}',
+                                  style: GoogleFonts.poppins(
+                                    color: Colors.white,
+                                    fontSize: 10.sp,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+        ],
       ),
       body: SingleChildScrollView(
         child: Column(
@@ -91,8 +186,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 children: [
                   Text(
                     widget.product.name,
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
+                    style: GoogleFonts.poppins(
+                      fontSize: 22.sp,
+                      fontWeight: FontWeight.w600,
+                      color: const Color(0xFF505050),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -115,14 +212,15 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    '₵${widget.product.price.toStringAsFixed(2)}',
-                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      color: Colors.green[600],
-                      fontWeight: FontWeight.bold,
+                    'GHS ${widget.product.price.toStringAsFixed(0)}',
+                    style: GoogleFonts.poppins(
+                      fontSize: 22.sp,
+                      fontWeight: FontWeight.w700,
+                      color: const Color(0xFF007E2F),
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Row(
+                  Wrap(
                     children: [
                       Text(
                         'Stock: ',
@@ -145,14 +243,19 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   const SizedBox(height: 24),
                   Text(
                     'Description',
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
+                    style: GoogleFonts.poppins(
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.w600,
+                      color: const Color(0xFF505050),
                     ),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     widget.product.description,
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                    style: GoogleFonts.poppins(
+                      fontSize: 12.sp,
+                      fontWeight: FontWeight.w400,
+                      color: const Color(0xFF505050),
                       height: 1.5,
                     ),
                   ),
@@ -160,62 +263,93 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   if (widget.product.isInStock) ...[
                     Text(
                       'Quantity',
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
+                      style: GoogleFonts.poppins(
+                        fontSize: 16.sp,
+                        fontWeight: FontWeight.w600,
+                        color: const Color(0xFF505050),
                       ),
                     ),
                     const SizedBox(height: 16),
                     Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Container(
+                          padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 4.h),
                           decoration: BoxDecoration(
-                            border: Border.all(color: Colors.grey[300]!),
-                            borderRadius: BorderRadius.circular(8),
+                            color: const Color(0xFF007E2F),
+                            borderRadius: BorderRadius.circular(20.r),
                           ),
                           child: Row(
+                            mainAxisSize: MainAxisSize.min,
                             children: [
-                              IconButton(
-                                onPressed: _quantity > 1
+                              GestureDetector(
+                                onTap: _quantity > 1
                                     ? () {
                                         setState(() {
                                           _quantity--;
                                         });
                                       }
                                     : null,
-                                icon: const Icon(Icons.remove),
-                              ),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 8,
-                                ),
-                                child: Text(
-                                  '$_quantity',
-                                  style: const TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
+                                child: Container(
+                                  width: 32.w,
+                                  height: 32.w,
+                                  decoration: const BoxDecoration(
+                                    color: Colors.white,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Icon(
+                                    Icons.remove,
+                                    size: 18.w,
+                                    color: _quantity > 1 
+                                        ? const Color(0xFF007E2F) 
+                                        : Colors.grey,
                                   ),
                                 ),
                               ),
-                              IconButton(
-                                onPressed: _quantity < widget.product.stock
+                              SizedBox(width: 12.w),
+                              Text(
+                                '$_quantity',
+                                style: GoogleFonts.poppins(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 16.sp,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              SizedBox(width: 12.w),
+                              GestureDetector(
+                                onTap: _quantity < widget.product.stock
                                     ? () {
                                         setState(() {
                                           _quantity++;
                                         });
                                       }
                                     : null,
-                                icon: const Icon(Icons.add),
+                                child: Container(
+                                  width: 32.w,
+                                  height: 32.w,
+                                  decoration: const BoxDecoration(
+                                    color: Colors.white,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Icon(
+                                    Icons.add,
+                                    size: 18.w,
+                                    color: _quantity < widget.product.stock 
+                                        ? const Color(0xFF007E2F) 
+                                        : Colors.grey,
+                                  ),
+                                ),
                               ),
                             ],
                           ),
                         ),
-                        const Spacer(),
                         Text(
-                          'Total: ₵${(widget.product.price * _quantity).toStringAsFixed(2)}',
-                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: Colors.green[600],
+                          'Total: GHS ${(widget.product.price * _quantity).toStringAsFixed(0)}',
+                          style: GoogleFonts.poppins(
+                            fontSize: 18.sp,
+                            fontWeight: FontWeight.w700,
+                            color: const Color(0xFF007E2F),
                           ),
                         ),
                       ],
@@ -281,34 +415,152 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   Expanded(
                     child: Consumer<CartProvider>(
                       builder: (context, cartProvider, child) {
+                        bool isLoading = cartProvider.isLoading;
+                        int currentQuantityInCart = cartProvider.getItemQuantity(widget.product.id);
+                        
                         return ElevatedButton(
-                          onPressed: () {
-                            cartProvider.addToCart(widget.product, _quantity);
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  '$_quantity ${widget.product.name} added to cart',
-                                ),
-                                backgroundColor: Colors.green,
-                                duration: const Duration(seconds: 2),
-                              ),
-                            );
+                          onPressed: isLoading ? null : () async {
+                            try {
+                              await cartProvider.addToCart(widget.product, _quantity);
+                              _animateCartIcon();
+                              
+                              if (mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Row(
+                                      children: [
+                                        Icon(
+                                          Icons.check_circle,
+                                          color: Colors.white,
+                                          size: 20.w,
+                                        ),
+                                        SizedBox(width: 12.w),
+                                        Expanded(
+                                          child: Text(
+                                            'Added $_quantity ${widget.product.name}${_quantity > 1 ? 's' : ''} to cart',
+                                            style: GoogleFonts.poppins(
+                                              fontSize: 14.sp,
+                                              fontWeight: FontWeight.w500,
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    backgroundColor: const Color(0xFF007E2F),
+                                    behavior: SnackBarBehavior.floating,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12.r),
+                                    ),
+                                    margin: EdgeInsets.all(16.w),
+                                    duration: const Duration(seconds: 2),
+                                    action: SnackBarAction(
+                                      label: 'VIEW CART',
+                                      textColor: Colors.white,
+                                      onPressed: () {
+                                        Navigator.push(
+                                          context,
+                                          SlidePageRoute(child: const CartScreen()),
+                                        );
+                                      },
+                                    ),
+                                  ),
+                                );
+                              }
+                            } catch (e) {
+                              if (mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      'Failed to add to cart. Please try again.',
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 14.sp,
+                                        fontWeight: FontWeight.w500,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                    backgroundColor: Colors.red,
+                                    behavior: SnackBarBehavior.floating,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12.r),
+                                    ),
+                                    margin: EdgeInsets.all(16.w),
+                                  ),
+                                );
+                              }
+                            }
                           },
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.green[600],
+                            backgroundColor: isLoading 
+                                ? Colors.grey.shade400 
+                                : const Color(0xFF007E2F),
                             foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            elevation: 0,
+                            padding: EdgeInsets.symmetric(vertical: 16.h),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: BorderRadius.circular(27.r),
                             ),
                           ),
-                          child: Text(
-                            'Add to Cart (₵${(widget.product.price * _quantity).toStringAsFixed(2)})',
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
+                          child: isLoading 
+                              ? SizedBox(
+                                  height: 20.h,
+                                  width: 20.w,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                  ),
+                                )
+                              : FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.shopping_cart_outlined,
+                                        size: 18.w,
+                                        color: Colors.white,
+                                      ),
+                                      SizedBox(width: 8.w),
+                                      Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(
+                                            'Add to Cart',
+                                            style: GoogleFonts.poppins(
+                                              fontSize: 14.sp,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                          if (currentQuantityInCart > 0)
+                                            Text(
+                                              '${currentQuantityInCart + _quantity} total in cart',
+                                              style: GoogleFonts.poppins(
+                                                fontSize: 10.sp,
+                                                fontWeight: FontWeight.w400,
+                                                color: Colors.white.withValues(alpha: 0.9),
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                      SizedBox(width: 8.w),
+                                      Container(
+                                        padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+                                        decoration: BoxDecoration(
+                                          color: Colors.white.withValues(alpha: 0.2),
+                                          borderRadius: BorderRadius.circular(12.r),
+                                        ),
+                                        child: Text(
+                                          'GHS ${(widget.product.price * _quantity).toStringAsFixed(0)}',
+                                          style: GoogleFonts.poppins(
+                                            fontSize: 12.sp,
+                                            fontWeight: FontWeight.w700,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
                         );
                       },
                     ),

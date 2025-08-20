@@ -8,6 +8,8 @@ import 'package:atu_farm_products_app/providers/cart_provider.dart';
 import 'package:atu_farm_products_app/screens/auth/signup_screen.dart';
 import 'package:atu_farm_products_app/screens/auth/forgot_password_screen.dart';
 import 'package:atu_farm_products_app/screens/home/home_screen.dart';
+import 'package:atu_farm_products_app/screens/admin/admin_dashboard.dart';
+import '../../utils/page_transitions.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -105,11 +107,25 @@ class _LoginScreenState extends State<LoginScreen>
       );
 
       if (success && mounted) {
+        // Wait a bit for auth state to fully update
+        await Future.delayed(const Duration(milliseconds: 500));
+        
         cartProvider.loadCart(authProvider.user!.id);
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => const HomeScreen()),
-        );
+        
+        // Route based on user role with pushAndRemoveUntil to clear auth stack
+        if (authProvider.isAdmin) {
+          Navigator.pushAndRemoveUntil(
+            context,
+            FadePageRoute(child: const AdminDashboard()),
+            (route) => false,
+          );
+        } else {
+          Navigator.pushAndRemoveUntil(
+            context,
+            FadePageRoute(child: const HomeScreen()),
+            (route) => false,
+          );
+        }
       } else if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -132,15 +148,15 @@ class _LoginScreenState extends State<LoginScreen>
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
-        statusBarColor: Colors.white,
+        statusBarColor: const Color(0xFFFDFDFD),
         statusBarIconBrightness: Brightness.dark,
         statusBarBrightness: Brightness.light,
       ),
       child: Scaffold(
-      backgroundColor: Colors.grey.shade50,
+      backgroundColor: const Color(0xFFFDFDFD),
       body: SafeArea(
         child: Container(
-          color: Colors.white,
+          color: const Color(0xFFFDFDFD),
           child: SingleChildScrollView(
           padding: EdgeInsets.all(24.w),
           child: ConstrainedBox(
@@ -166,11 +182,11 @@ class _LoginScreenState extends State<LoginScreen>
                           Icon(
                             Icons.agriculture,
                             size: 64.w,
-                            color: Colors.green.shade600,
+                            color: const Color(0xFF007E2F),
                           ),
                           SizedBox(height: 16.h),
                           Text(
-                            'ATU Farm Products',
+                            'Yara Ghana',
                             textAlign: TextAlign.center,
                             style: GoogleFonts.poppins(
                               fontSize: 28.sp,
@@ -225,12 +241,12 @@ class _LoginScreenState extends State<LoginScreen>
                                 prefixIcon: Container(
                                   margin: EdgeInsets.all(12.w),
                                   decoration: BoxDecoration(
-                                    color: Colors.green.shade600.withValues(alpha: 0.1),
+                                    color: const Color(0xFF007E2F).withValues(alpha: 0.1),
                                     borderRadius: BorderRadius.circular(8.r),
                                   ),
                                   child: Icon(
                                     Icons.email_outlined,
-                                    color: Colors.green.shade600,
+                                    color: const Color(0xFF007E2F),
                                     size: 20.w,
                                   ),
                                 ),
@@ -250,7 +266,7 @@ class _LoginScreenState extends State<LoginScreen>
                                 focusedBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(16.r),
                                   borderSide: BorderSide(
-                                    color: Colors.green.shade600,
+                                    color: const Color(0xFF007E2F),
                                     width: 2.w,
                                   ),
                                 ),
@@ -307,12 +323,12 @@ class _LoginScreenState extends State<LoginScreen>
                                 prefixIcon: Container(
                                   margin: EdgeInsets.all(12.w),
                                   decoration: BoxDecoration(
-                                    color: Colors.green.shade600.withValues(alpha: 0.1),
+                                    color: const Color(0xFF007E2F).withValues(alpha: 0.1),
                                     borderRadius: BorderRadius.circular(8.r),
                                   ),
                                   child: Icon(
                                     Icons.lock_outlined,
-                                    color: Colors.green.shade600,
+                                    color: const Color(0xFF007E2F),
                                     size: 20.w,
                                   ),
                                 ),
@@ -346,7 +362,7 @@ class _LoginScreenState extends State<LoginScreen>
                                 focusedBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(16.r),
                                   borderSide: BorderSide(
-                                    color: Colors.green.shade600,
+                                    color: const Color(0xFF007E2F),
                                     width: 2.w,
                                   ),
                                 ),
@@ -385,13 +401,13 @@ class _LoginScreenState extends State<LoginScreen>
                                 child: ElevatedButton(
                                   onPressed: authProvider.isLoading ? null : _login,
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.green.shade600,
+                                    backgroundColor: const Color(0xFF007E2F),
                                     foregroundColor: Colors.white,
-                                    disabledBackgroundColor: Colors.green.shade600,
+                                    disabledBackgroundColor: const Color(0xFF007E2F),
                                     disabledForegroundColor: Colors.white,
                                     elevation: 0,
                                     shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12.r),
+                                      borderRadius: BorderRadius.circular(27.r),
                                     ),
                                   ),
                                   child: authProvider.isLoading
@@ -401,9 +417,12 @@ class _LoginScreenState extends State<LoginScreen>
                                       SizedBox(
                                         height: 20.h,
                                         width: 20.w,
-                                        child: const CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                        child: ClipRRect(
+                                          borderRadius: BorderRadius.circular(10.r),
+                                          child: Image.asset(
+                                            'assets/images/app-logo.png',
+                                            fit: BoxFit.cover,
+                                          ),
                                         ),
                                       ),
                                       SizedBox(width: 12.w),
@@ -463,7 +482,7 @@ class _LoginScreenState extends State<LoginScreen>
                           'Forgot Password?',
                           style: GoogleFonts.poppins(
                             fontSize: 14.sp,
-                            color: Colors.green.shade600,
+                            color: const Color(0xFF007E2F),
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -516,7 +535,7 @@ class _LoginScreenState extends State<LoginScreen>
                             'Sign up',
                             style: GoogleFonts.poppins(
                               fontSize: 14.sp,
-                              color: Colors.green.shade600,
+                              color: const Color(0xFF007E2F),
                               fontWeight: FontWeight.w600,
                             ),
                           ),

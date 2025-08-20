@@ -17,6 +17,8 @@ class AuthService {
       );
       
       if (result.user != null) {
+        // Wait a moment for auth state to stabilize
+        await Future.delayed(const Duration(milliseconds: 200));
         return await getUserData(result.user!.uid);
       }
       return null;
@@ -49,6 +51,9 @@ class AuthService {
             .collection('users')
             .doc(result.user!.uid)
             .set(newUser.toFirestore());
+
+        // Wait a moment for Firestore to save and Firebase Auth to fully update
+        await Future.delayed(const Duration(milliseconds: 300));
 
         return newUser;
       }

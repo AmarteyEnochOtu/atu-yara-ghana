@@ -11,6 +11,7 @@ import 'providers/cart_provider.dart';
 import 'providers/orders_provider.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/home/home_screen.dart';
+import 'screens/admin/admin_dashboard.dart';
 import 'screens/setup/firebase_setup_screen.dart';
 import 'screens/splash/splash_screen.dart';
 
@@ -272,7 +273,7 @@ class MyApp extends StatelessWidget {
             ChangeNotifierProvider(create: (_) => OrdersProvider()),
           ],
           child: MaterialApp(
-            title: 'ATU Farm Products',
+            title: 'Yara Ghana',
             debugShowCheckedModeBanner: false,
             theme: _buildModernTheme(),
             home: _firebaseInitialized
@@ -291,7 +292,13 @@ class MyApp extends StatelessWidget {
                                 .loadCart(authProvider.user!.id);
                           }
                         });
-                        return const HomeScreen();
+                        
+                        // Route based on user role
+                        if (authProvider.isAdmin) {
+                          return const AdminDashboard();
+                        } else {
+                          return const HomeScreen();
+                        }
                       } else {
                         return const LoginScreen();
                       }

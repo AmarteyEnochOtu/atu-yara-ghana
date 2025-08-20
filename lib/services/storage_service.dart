@@ -21,6 +21,21 @@ class StorageService {
     }
   }
 
+  Future<String> uploadCategoryImage(File imageFile) async {
+    try {
+      String fileName = 'categories/${_uuid.v4()}.jpg';
+      Reference ref = _storage.ref().child(fileName);
+      
+      UploadTask uploadTask = ref.putFile(imageFile);
+      TaskSnapshot snapshot = await uploadTask;
+      
+      String downloadUrl = await snapshot.ref.getDownloadURL();
+      return downloadUrl;
+    } catch (e) {
+      throw Exception('Failed to upload category image: $e');
+    }
+  }
+
   Future<void> deleteImage(String imageUrl) async {
     try {
       Reference ref = _storage.refFromURL(imageUrl);

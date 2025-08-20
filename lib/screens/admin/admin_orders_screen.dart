@@ -7,6 +7,10 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../providers/orders_provider.dart';
 import '../../models/order_model.dart';
 import '../../widgets/order_item_card.dart';
+import '../../utils/page_transitions.dart';
+import 'admin_dashboard.dart';
+import 'admin_products_screen.dart';
+import 'add_product_screen.dart';
 
 class AdminOrdersScreen extends StatelessWidget {
   const AdminOrdersScreen({super.key});
@@ -14,38 +18,56 @@ class AdminOrdersScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFFFDFDFD),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF2E7D32),
-        elevation: 0,
+        toolbarHeight: 66.h,
+        automaticallyImplyLeading: false,
         systemOverlayStyle: const SystemUiOverlayStyle(
-          statusBarColor: Color(0xFF2E7D32),
-          statusBarIconBrightness: Brightness.light,
-          statusBarBrightness: Brightness.dark,
-        ),
-        flexibleSpace: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0xFF2E7D32), Color(0xFF388E3C), Color(0xFF4CAF50)],
-              stops: [0.0, 0.5, 1.0],
-            ),
-          ),
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: Brightness.dark,
+          statusBarBrightness: Brightness.light,
         ),
         title: Text(
           'Manage Orders',
           style: GoogleFonts.poppins(
-            fontSize: 18.sp,
+            fontSize: 20.sp,
             fontWeight: FontWeight.w600,
-            color: Colors.white,
+            color: const Color(0xFF007E2F),
           ),
         ),
+        backgroundColor: const Color(0xFFFDFDFD),
+        elevation: 0,
+        iconTheme: const IconThemeData(
+          color: Color(0xFF007E2F),
+        ),
       ),
-      body: Consumer<OrdersProvider>(
-        builder: (context, ordersProvider, child) {
-          if (ordersProvider.isLoading) {
-            return const Center(child: CircularProgressIndicator());
-          }
+      body: SafeArea(
+        child: Container(
+          color: const Color(0xFFFDFDFD),
+          padding: EdgeInsets.fromLTRB(16.w, 8.w, 16.w, 16.w),
+          child: Consumer<OrdersProvider>(
+            builder: (context, ordersProvider, child) {
+              if (ordersProvider.isLoading) {
+                return Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      CircularProgressIndicator(
+                        color: const Color(0xFF007E2F),
+                      ),
+                      SizedBox(height: 16.h),
+                      Text(
+                        'Loading orders...',
+                        style: GoogleFonts.poppins(
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.w500,
+                          color: const Color(0xFF505050),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }
 
           if (ordersProvider.errorMessage != null) {
             return Center(
@@ -131,6 +153,117 @@ class AdminOrdersScreen extends StatelessWidget {
             ),
           );
         },
+          ),
+        ),
+      ),
+      floatingActionButton: null,
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      bottomNavigationBar: Container(
+        margin: EdgeInsets.fromLTRB(20.w, 0, 20.w, 20.h),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(25.r),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.1),
+              blurRadius: 20,
+              offset: const Offset(0, 5),
+            ),
+          ],
+        ),
+        child: SafeArea(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                _buildNavItem(
+                  icon: Icons.home,
+                  label: 'Home',
+                  isSelected: false,
+                  onTap: () {
+                    Navigator.pushReplacement(
+                      context,
+                      FadePageRoute(child: const AdminDashboard()),
+                    );
+                  },
+                ),
+                _buildNavItem(
+                  icon: Icons.inventory,
+                  label: 'Products',
+                  isSelected: false,
+                  onTap: () {
+                    Navigator.pushReplacement(
+                      context,
+                      SlidePageRoute(child: const AdminProductsScreen()),
+                    );
+                  },
+                ),
+                _buildNavItem(
+                  icon: Icons.shopping_bag,
+                  label: 'Orders',
+                  isSelected: true,
+                  onTap: () {
+                    // Already on orders screen
+                  },
+                ),
+                 _buildNavItem(
+                  icon: Icons.add_box,
+                  label: 'Add',
+                  isSelected: false,
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      SlidePageRoute(child: const AddProductScreen()),
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNavItem({
+    required IconData icon,
+    required String label,
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 8.h),
+        decoration: BoxDecoration(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(12.r),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              color: isSelected
+                  ? const Color(0xFF007E2F)
+                  : const Color(0xFF939393),
+              size: 24.w,
+            ),
+            SizedBox(height: 4.h),
+            Text(
+              label,
+              style: GoogleFonts.poppins(
+                fontSize: 12.sp,
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                color: isSelected
+                    ? const Color(0xFF007E2F)
+                    : const Color(0xFF939393),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -274,11 +407,11 @@ class AdminOrderCard extends StatelessWidget {
                             }
                           : null,
                       backgroundColor: Colors.grey[200],
-                      selectedColor: _getStatusColor(status).withValues(alpha: 0.2),
-                      checkmarkColor: _getStatusColor(status),
+                      selectedColor: _getStatusColor(status),
+                      checkmarkColor: Colors.white,
                       labelStyle: TextStyle(
                         color: order.status == status
-                            ? _getStatusColor(status)
+                            ? Colors.white
                             : Colors.grey[700],
                         fontWeight: order.status == status
                             ? FontWeight.bold
@@ -304,47 +437,118 @@ class AdminOrderCard extends StatelessWidget {
     showDialog(
       context: context,
       builder: (context) {
-        return AlertDialog(
+        return Dialog(
           backgroundColor: Colors.white,
-          title: const Text('Update Order Status'),
-          content: Text(
-            'Are you sure you want to update this order status to "${_getStatusDisplayName(newStatus)}"?',
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel'),
-            ),
-            ElevatedButton(
-              onPressed: () async {
-                Navigator.pop(context);
-                final ordersProvider = Provider.of<OrdersProvider>(
-                  context,
-                  listen: false,
-                );
-                
-                bool success = await ordersProvider.updateOrderStatus(orderId, newStatus);
-                
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        success 
-                            ? 'Order status updated successfully'
-                            : ordersProvider.errorMessage ?? 'Failed to update order status',
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.update,
+                  size: 50,
+                  color: _getStatusColor(newStatus),
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'Update Order Status',
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF505050),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'Are you sure you want to update this order status to "${_getStatusDisplayName(newStatus)}"?',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    color: Color(0xFF888888),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () => Navigator.pop(context),
+                        style: OutlinedButton.styleFrom(
+                          side: const BorderSide(color: Color(0xFF007E2F)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                        ),
+                        child: const Text(
+                          'Cancel',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF007E2F),
+                          ),
+                        ),
                       ),
-                      backgroundColor: success ? Colors.green : Colors.red,
                     ),
-                  );
-                }
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: _getStatusColor(newStatus),
-                foregroundColor: Colors.white,
-              ),
-              child: const Text('Update'),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: () async {
+                          Navigator.pop(context);
+                          final ordersProvider = Provider.of<OrdersProvider>(
+                            context,
+                            listen: false,
+                          );
+                          
+                          bool success = await ordersProvider.updateOrderStatus(orderId, newStatus);
+                          
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  success 
+                                      ? 'Order status updated successfully'
+                                      : ordersProvider.errorMessage ?? 'Failed to update order status',
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                                backgroundColor: success ? const Color(0xFF007E2F) : Colors.red.shade600,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                              ),
+                            );
+                          }
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: _getStatusColor(newStatus),
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                        ),
+                        child: const Text(
+                          'Update',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
-          ],
+          ),
         );
       },
     );
@@ -353,7 +557,7 @@ class AdminOrderCard extends StatelessWidget {
   Color _getStatusColor(OrderStatus status) {
     switch (status) {
       case OrderStatus.pending:
-        return Colors.orange;
+        return Colors.orange.shade700;
       case OrderStatus.confirmed:
         return Colors.blue;
       case OrderStatus.shipped:

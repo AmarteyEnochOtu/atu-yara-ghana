@@ -7,6 +7,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../models/product_model.dart';
 import '../providers/cart_provider.dart';
 import '../screens/product/product_detail_screen.dart';
+import '../utils/page_transitions.dart';
 
 class ProductCard extends StatelessWidget {
   final ProductModel product;
@@ -36,8 +37,8 @@ class ProductCard extends StatelessWidget {
           onTap: () {
             Navigator.push(
               context,
-              MaterialPageRoute(
-                builder: (context) => ProductDetailScreen(product: product),
+              ScalePageRoute(
+                child: ProductDetailScreen(product: product),
               ),
             );
           },

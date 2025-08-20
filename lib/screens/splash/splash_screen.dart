@@ -62,15 +62,15 @@ class _SplashScreenState extends State<SplashScreen>
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
-        statusBarColor: Colors.white,
+        statusBarColor: Color(0xFFFDFDFD),
         statusBarIconBrightness: Brightness.dark,
         statusBarBrightness: Brightness.light,
       ),
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: const Color(0xFFFDFDFD),
         body: SafeArea(
           child: Container(
-            color: Colors.white,
+            color: const Color(0xFFFDFDFD),
             child: Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -84,19 +84,26 @@ class _SplashScreenState extends State<SplashScreen>
                       scale: _scaleAnimation,
                       child: Column(
                         children: [
-                          Icon(
-                            Icons.agriculture,
-                            size: 80.w,
-                            color: Colors.green.shade600,
+                          // App logo from assets
+                          Container(
+                            width: 80.w,
+                            height: 80.w,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              image: const DecorationImage(
+                                image: AssetImage('assets/images/app-logo.png'),
+                                fit: BoxFit.cover,
+                              ),
+                            ),
                           ),
                           SizedBox(height: 24.h),
                           Text(
-                            'ATU Farm Products',
+                            'Yara Ghana',
                             textAlign: TextAlign.center,
                             style: GoogleFonts.poppins(
                               fontSize: 32.sp,
                               fontWeight: FontWeight.bold,
-                              color: Colors.grey.shade800,
+                              color: const Color(0xFF007E2F),
                             ),
                           ),
                           SizedBox(height: 8.h),
@@ -125,7 +132,7 @@ class _SplashScreenState extends State<SplashScreen>
                           height: 32.h,
                           child: CircularProgressIndicator(
                             strokeWidth: 3,
-                            color: Colors.green.shade600,
+                            color: const Color(0xFF007E2F),
                           ),
                         ),
                         SizedBox(height: 24.h),

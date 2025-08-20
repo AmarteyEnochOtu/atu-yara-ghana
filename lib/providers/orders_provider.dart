@@ -17,25 +17,37 @@ class OrdersProvider extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
 
   void loadUserOrders(String userId) {
+    _setLoading(true);
+    _clearError();
+    
     _firestoreService.getUserOrders(userId).listen(
       (orders) {
         _userOrders = orders;
+        _setLoading(false);
         notifyListeners();
       },
       onError: (error) {
-        _setError(error.toString());
+        print('Error loading user orders: $error');
+        _setError('Failed to load your orders. Please try again.');
+        _setLoading(false);
       },
     );
   }
 
   void loadAllOrders() {
+    _setLoading(true);
+    _clearError();
+    
     _firestoreService.getAllOrders().listen(
       (orders) {
         _allOrders = orders;
+        _setLoading(false);
         notifyListeners();
       },
       onError: (error) {
-        _setError(error.toString());
+        print('Error loading orders: $error');
+        _setError('Failed to load orders. Please try again.');
+        _setLoading(false);
       },
     );
   }

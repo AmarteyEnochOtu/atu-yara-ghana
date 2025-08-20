@@ -153,35 +153,34 @@ class _EditProductScreenState extends State<EditProductScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFFFDFDFD),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF2E7D32),
-        elevation: 0,
+        toolbarHeight: 66.h,
+        automaticallyImplyLeading: true,
         systemOverlayStyle: const SystemUiOverlayStyle(
-          statusBarColor: Color(0xFF2E7D32),
-          statusBarIconBrightness: Brightness.light,
-          statusBarBrightness: Brightness.dark,
-        ),
-        flexibleSpace: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0xFF2E7D32), Color(0xFF388E3C), Color(0xFF4CAF50)],
-              stops: [0.0, 0.5, 1.0],
-            ),
-          ),
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: Brightness.dark,
+          statusBarBrightness: Brightness.light,
         ),
         title: Text(
           'Edit Product',
           style: GoogleFonts.poppins(
-            fontSize: 18.sp,
+            fontSize: 20.sp,
             fontWeight: FontWeight.w600,
-            color: Colors.white,
+            color: const Color(0xFF007E2F),
           ),
         ),
+        backgroundColor: const Color(0xFFFDFDFD),
+        elevation: 0,
+        iconTheme: const IconThemeData(
+          color: Color(0xFF007E2F),
+        ),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+      body: SafeArea(
+        child: Container(
+          color: const Color(0xFFFDFDFD),
+          child: SingleChildScrollView(
+            padding: EdgeInsets.all(16.w),
         child: Form(
           key: _formKey,
           child: Column(
@@ -335,20 +334,12 @@ class _EditProductScreenState extends State<EditProductScreen> {
                       labelText: 'Category *',
                       border: OutlineInputBorder(),
                     ),
-                    items: () {
-                      // Combine default and database categories, removing duplicates
-                      final Set<String> categoryNames = {
-                        'Fruits', 'Vegetables', 'Grains', 'Dairy', 'Herbs',
-                        ...productsProvider.categories.map((category) => category.name),
-                      };
-                      
-                      return categoryNames.map(
-                        (categoryName) => DropdownMenuItem(
-                          value: categoryName,
-                          child: Text(categoryName),
-                        ),
-                      ).toList();
-                    }(),
+                    items: productsProvider.categories.map(
+                      (category) => DropdownMenuItem(
+                        value: category.name,
+                        child: Text(category.name),
+                      ),
+                    ).toList(),
                     onChanged: (value) {
                       _categoryController.text = value ?? '';
                     },
@@ -361,25 +352,56 @@ class _EditProductScreenState extends State<EditProductScreen> {
                   );
                 },
               ),
-              const SizedBox(height: 32),
-              ElevatedButton(
-                onPressed: _isLoading ? null : _updateProduct,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.orange[600],
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                ),
-                child: _isLoading
-                    ? const CircularProgressIndicator(color: Colors.white)
-                    : const Text(
-                        'Update Product',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
+              SizedBox(height: 32.h),
+              SizedBox(
+                width: double.infinity,
+                height: 50.h,
+                child: ElevatedButton(
+                  onPressed: _isLoading ? null : _updateProduct,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF007E2F),
+                    foregroundColor: Colors.white,
+                    disabledBackgroundColor: const Color(0xFF007E2F),
+                    disabledForegroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(27.r),
+                    ),
+                  ),
+                  child: _isLoading
+                      ? Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            SizedBox(
+                              height: 20.h,
+                              width: 20.w,
+                              child: const CircularProgressIndicator(
+                                strokeWidth: 2,
+                                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                              ),
+                            ),
+                            SizedBox(width: 12.w),
+                            Text(
+                              'Updating Product...',
+                              style: GoogleFonts.poppins(
+                                fontSize: 16.sp,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        )
+                      : Text(
+                          'Update Product',
+                          style: GoogleFonts.poppins(
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                      ),
+                ),
               ),
             ],
+          ),
+        ),
           ),
         ),
       ),

@@ -21,20 +21,55 @@ class OrderModel {
   });
 
   factory OrderModel.fromFirestore(DocumentSnapshot doc) {
-    Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-    List<dynamic> itemsData = data['items'] ?? [];
-    List<CartItemModel> items = itemsData
-        .map((item) => CartItemModel.fromFirestore(item as Map<String, dynamic>))
-        .toList();
+    try {
+      Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+      
+      // Handle items field more robustly
+      List<CartItemModel> items = [];
+      if (data['items'] != null) {
+        if (data['items'] is List) {
+          List<dynamic> itemsData = data['items'] as List<dynamic>;
+          items = itemsData
+              .where((item) => item is Map<String, dynamic>)
+              .map((item) => CartItemModel.fromFirestore(item as Map<String, dynamic>))
+              .toList();
+        } else {
+          // If items is not a List (might be corrupted data), create empty list
+          print('Warning: items field is not a List for order ${doc.id}');
+          items = [];
+        }
+      }
 
-    return OrderModel(
-      id: doc.id,
-      userId: data['userId'] ?? '',
-      items: items,
-      totalAmount: (data['totalAmount'] ?? 0).toDouble(),
-      status: _parseOrderStatus(data['status']),
-      orderDate: (data['orderDate'] as Timestamp).toDate(),
-    );
+      // Handle orderDate more robustly
+      DateTime orderDate;
+      if (data['orderDate'] is Timestamp) {
+        orderDate = (data['orderDate'] as Timestamp).toDate();
+      } else if (data['orderDate'] is String) {
+        orderDate = DateTime.tryParse(data['orderDate']) ?? DateTime.now();
+      } else {
+        orderDate = DateTime.now();
+      }
+
+      return OrderModel(
+        id: doc.id,
+        userId: data['userId'] ?? '',
+        items: items,
+        totalAmount: (data['totalAmount'] ?? 0).toDouble(),
+        status: _parseOrderStatus(data['status']),
+        orderDate: orderDate,
+      );
+    } catch (e) {
+      print('Error parsing order ${doc.id}: $e');
+      // Return a default order if parsing fails
+      return OrderModel(
+        id: doc.id,
+        userId: '',
+        items: [],
+        totalAmount: 0.0,
+        status: OrderStatus.pending,
+        orderDate: DateTime.now(),
+      );
+    }
   }
 
   Map<String, dynamic> toFirestore() {

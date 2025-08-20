@@ -122,15 +122,15 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
-        statusBarColor: Colors.white,
+        statusBarColor: const Color(0xFFFDFDFD),
         statusBarIconBrightness: Brightness.dark,
         statusBarBrightness: Brightness.light,
       ),
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: const Color(0xFFFDFDFD),
         body: SafeArea(
           child: Container(
-            color: Colors.white,
+            color: const Color(0xFFFDFDFD),
             child: SingleChildScrollView(
               padding: EdgeInsets.all(24.w),
               child: ConstrainedBox(

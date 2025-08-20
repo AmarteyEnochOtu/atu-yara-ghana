@@ -1,4 +1,4 @@
-# ATU Farm Products App
+# Yara Ghana App
 
 A comprehensive Flutter application for an agricultural products marketplace with Firebase integration.
 

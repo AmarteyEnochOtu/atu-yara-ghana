@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-ATU Farm Products App is a Flutter mobile application for an agricultural products marketplace. It uses Firebase for backend services (Authentication, Firestore, Storage) and follows a clean architecture pattern with Provider state management.
+Yara Ghana is a Flutter mobile application for an agricultural products marketplace. It uses Firebase for backend services (Authentication, Firestore, Storage) and follows a clean architecture pattern with Provider state management.
 
 ## Architecture
 

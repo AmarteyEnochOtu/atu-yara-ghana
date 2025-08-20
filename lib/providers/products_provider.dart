@@ -26,6 +26,7 @@ class ProductsProvider extends ChangeNotifier {
   double get maxPrice => _maxPrice;
 
   ProductsProvider() {
+    _setLoading(true);
     _loadProducts();
     _loadCategories();
   }
@@ -34,10 +35,13 @@ class ProductsProvider extends ChangeNotifier {
     _firestoreService.getProducts().listen(
       (products) {
         _products = products;
+        _filteredProducts = products; // Show all products initially
+        _setLoading(false);
         _applyFilters();
       },
       onError: (error) {
         _setError(error.toString());
+        _setLoading(false);
       },
     );
   }
@@ -52,6 +56,16 @@ class ProductsProvider extends ChangeNotifier {
         _setError(error.toString());
       },
     );
+  }
+
+  Future<void> loadCategories() async {
+    try {
+      _categories = await _firestoreService.getCategoriesList();
+      notifyListeners();
+    } catch (e) {
+      _errorMessage = 'Failed to load categories: $e';
+      notifyListeners();
+    }
   }
 
   void setCategory(String category) {
@@ -139,18 +153,34 @@ class ProductsProvider extends ChangeNotifier {
     }
   }
 
-  Future<bool> addCategory(CategoryModel category) async {
-    _setLoading(true);
-    _clearError();
-    
+  Future<void> addCategory(CategoryModel category) async {
     try {
       await _firestoreService.addCategory(category);
-      _setLoading(false);
-      return true;
+      await loadCategories(); // Refresh categories list
     } catch (e) {
-      _setError(e.toString());
-      _setLoading(false);
-      return false;
+      _errorMessage = 'Failed to add category: $e';
+      notifyListeners();
+    }
+  }
+
+  Future<void> updateCategory(CategoryModel category) async {
+    try {
+      await _firestoreService.updateCategory(category);
+      await loadCategories(); // Refresh categories list
+    } catch (e) {
+      _errorMessage = 'Failed to update category: $e';
+      notifyListeners();
+    }
+  }
+
+  Future<void> deleteCategory(String categoryId) async {
+    try {
+      await _firestoreService.deleteCategory(categoryId);
+      await loadCategories(); // Refresh categories list
+      _loadProducts(); // Refresh products list to remove deleted products
+    } catch (e) {
+      _errorMessage = 'Failed to delete category: $e';
+      notifyListeners();
     }
   }
 
@@ -171,5 +201,18 @@ class ProductsProvider extends ChangeNotifier {
 
   void clearError() {
     _clearError();
+  }
+
+  void resetFilters() {
+    _selectedCategory = 'All';
+    _searchQuery = '';
+    _minPrice = 0;
+    _maxPrice = 1000;
+    _applyFilters();
+  }
+
+  void clearSearch() {
+    _searchQuery = '';
+    _applyFilters();
   }
 }

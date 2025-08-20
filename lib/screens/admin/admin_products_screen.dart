@@ -8,6 +8,9 @@ import '../../providers/products_provider.dart';
 import '../../models/product_model.dart';
 import 'add_product_screen.dart';
 import 'edit_product_screen.dart';
+import 'admin_dashboard.dart';
+import 'admin_orders_screen.dart';
+import '../../utils/page_transitions.dart';
 
 class AdminProductsScreen extends StatelessWidget {
   const AdminProductsScreen({super.key});
@@ -15,51 +18,80 @@ class AdminProductsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFFFDFDFD),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF2E7D32),
-        elevation: 0,
+        toolbarHeight: 66.h,
+        automaticallyImplyLeading: false,
         systemOverlayStyle: const SystemUiOverlayStyle(
-          statusBarColor: Color(0xFF2E7D32),
-          statusBarIconBrightness: Brightness.light,
-          statusBarBrightness: Brightness.dark,
-        ),
-        flexibleSpace: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0xFF2E7D32), Color(0xFF388E3C), Color(0xFF4CAF50)],
-              stops: [0.0, 0.5, 1.0],
-            ),
-          ),
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: Brightness.dark,
+          statusBarBrightness: Brightness.light,
         ),
         title: Text(
           'Manage Products',
           style: GoogleFonts.poppins(
-            fontSize: 18.sp,
+            fontSize: 20.sp,
             fontWeight: FontWeight.w600,
-            color: Colors.white,
+            color: const Color(0xFF007E2F),
           ),
         ),
+        backgroundColor: const Color(0xFFFDFDFD),
+        elevation: 0,
+        iconTheme: const IconThemeData(
+          color: Color(0xFF007E2F),
+        ),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.add),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => const AddProductScreen(),
-                ),
-              );
-            },
+          Container(
+            margin: EdgeInsets.only(right: 16.w),
+            width: 42.w,
+            height: 42.w,
+            decoration: BoxDecoration(
+              color: const Color(0xFFDFF1E6),
+              shape: BoxShape.circle,
+            ),
+            child: IconButton(
+              icon: Icon(
+                Icons.add,
+                color: const Color(0xFF505050),
+                size: 20.w,
+              ),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  SlidePageRoute(child: const AddProductScreen()),
+                );
+              },
+            ),
           ),
         ],
       ),
-      body: Consumer<ProductsProvider>(
-        builder: (context, productsProvider, child) {
-          if (productsProvider.isLoading) {
-            return const Center(child: CircularProgressIndicator());
-          }
+      body: SafeArea(
+        child: Container(
+          color: const Color(0xFFFDFDFD),
+          padding: EdgeInsets.fromLTRB(16.w, 8.w, 16.w, 16.w),
+          child: Consumer<ProductsProvider>(
+            builder: (context, productsProvider, child) {
+              if (productsProvider.isLoading) {
+                return Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      CircularProgressIndicator(
+                        color: const Color(0xFF007E2F),
+                      ),
+                      SizedBox(height: 16.h),
+                      Text(
+                        'Loading products...',
+                        style: GoogleFonts.poppins(
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.w500,
+                          color: const Color(0xFF505050),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }
 
           if (productsProvider.errorMessage != null) {
             return Center(
@@ -140,18 +172,117 @@ class AdminProductsScreen extends StatelessWidget {
             },
           );
         },
+          ),
+        ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => const AddProductScreen(),
+      floatingActionButton: null,
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      bottomNavigationBar: Container(
+        margin: EdgeInsets.fromLTRB(20.w, 0, 20.w, 20.h),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(25.r),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.1),
+              blurRadius: 20,
+              offset: const Offset(0, 5),
             ),
-          );
-        },
-        backgroundColor: Colors.orange[600],
-        child: const Icon(Icons.add, color: Colors.white),
+          ],
+        ),
+        child: SafeArea(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                _buildNavItem(
+                  icon: Icons.home,
+                  label: 'Home',
+                  isSelected: false,
+                  onTap: () {
+                    Navigator.pushReplacement(
+                      context,
+                      FadePageRoute(child: const AdminDashboard()),
+                    );
+                  },
+                ),
+                _buildNavItem(
+                  icon: Icons.inventory,
+                  label: 'Products',
+                  isSelected: true,
+                  onTap: () {
+                    // Already on products screen
+                  },
+                ),
+                _buildNavItem(
+                  icon: Icons.shopping_bag,
+                  label: 'Orders',
+                  isSelected: false,
+                  onTap: () {
+                    Navigator.pushReplacement(
+                      context,
+                      SlidePageRoute(child: const AdminOrdersScreen()),
+                    );
+                  },
+                ),
+                 _buildNavItem(
+                  icon: Icons.add_box,
+                  label: 'Add',
+                  isSelected: false,
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      SlidePageRoute(child: const AddProductScreen()),
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNavItem({
+    required IconData icon,
+    required String label,
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 8.h),
+        decoration: BoxDecoration(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(12.r),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              color: isSelected
+                  ? const Color(0xFF007E2F)
+                  : const Color(0xFF939393),
+              size: 24.w,
+            ),
+            SizedBox(height: 4.h),
+            Text(
+              label,
+              style: GoogleFonts.poppins(
+                fontSize: 12.sp,
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                color: isSelected
+                    ? const Color(0xFF007E2F)
+                    : const Color(0xFF939393),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -275,8 +406,8 @@ class AdminProductCard extends StatelessWidget {
                   onPressed: () {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(
-                        builder: (context) => EditProductScreen(product: product),
+                      SlidePageRoute(
+                        child: EditProductScreen(product: product),
                       ),
                     );
                   },
