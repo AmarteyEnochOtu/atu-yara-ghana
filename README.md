@@ -231,3 +231,4 @@ To create an admin user:
 ## License
 
 This project is licensed under the MIT License.
+# atu-yara-ghana
